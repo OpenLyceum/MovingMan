@@ -11,7 +11,7 @@ Java/HTML5 sim. Each screen constructs its own `MovingManModel` instance with di
 ```
 src/
   main.ts, brand.ts, splash.ts, assert.ts, init.ts     bootstrap chain
-  MovingManColors.ts, MovingManNamespace.ts
+  MovingManColors.ts, MovingManConstants.ts, MovingManNamespace.ts
   i18n/StringManager.ts, strings_*.json
   preferences/                                          query params + Preferences
   intro/IntroScreen.ts, intro/view/IntroScreenView.ts  model(noRecording: true) + IntroScreenView
@@ -22,16 +22,16 @@ src/
       MovingMan.ts                                      1-D kinematics + motion strategies
       DataSeries.ts                                     rolling / time-limited chart buffers
       MotionStrategy.ts, functionPresets.ts             driving quantity + x(t) presets
-      MovingManConstants.ts, motionMath.ts, binarySearch.ts
+      motionMath.ts, binarySearch.ts
   common/view/
       PlayAreaNode.ts, MovingManSpriteNode.ts           track, walls, walking sprite
       ChartNode.ts, LinearTransform.ts                  bamboo charts + axis mapping
       VariableControl.ts, FunctionComboBox.ts, WallsCheckbox.ts
       PlaybackControls.ts                               Charts transport only
       MovingManSounds.ts                                wall collision thud + grunt
-      MovingManScreenSummaryContent.ts, MovingManKeyboardHelpContent.ts
+      MovingManScreenSummaryContent.ts, MovingManKeyboardHelpContent.ts, speakValueOnFocus.ts
   common/
-    MovingManScreenIcons.ts                              home / nav screen icons
+      MovingManButtonOptions.ts, MovingManScreenIcons.ts
 ```
 
 Data flows Model → View through AXON `Property` objects and `DataSeries` emitters.
@@ -72,8 +72,9 @@ Data flows Model → View through AXON `Property` objects and `DataSeries` emitt
   back to drag/sliders is smooth.
 - **Derivative tuning.** `DERIVATIVE_RADIUS = 3` (widened from PhET's 1) trades read-out lag
   (~125 ms v, ~250 ms a) for smoother hand-drag readouts. `SERIES_SIZE_LIMIT` (4R+1) and
-  `NUM_TIME_POINTS_TO_RECORD` (4R) are derived from it in `MovingManConstants.ts`.
-- **Nested constants.** `src/MovingManConstants.ts` (fleet carve-out).
+  `NUM_TIME_POINTS_TO_RECORD` (4R) are derived from it in `src/MovingManConstants.ts`.
+- **Root constants.** `src/MovingManConstants.ts` centralizes numeric physics, control-range, and
+  chart-zoom constants at the `src/` root.
 
 ## View components
 
@@ -89,6 +90,16 @@ Data flows Model → View through AXON `Property` objects and `DataSeries` emitt
   Charts screen's "Tangent Lines" checkbox (view state, reset by Reset All).
 - **MovingManSounds** — registers collision clips with sound manager.
 
+## Accessibility
+
+Both screens register the shared `MovingManScreenSummaryContent` (live current-details over the
+man's kinematics and playback state) and order interactive elements through `pdomPlayAreaNode` /
+`pdomControlAreaNode`. `MovingManKeyboardHelpContent` includes `TimeControlsKeyboardHelpSection`
+(documenting the global `Alt+K` play/pause toggle present on both screens) alongside slider,
+combo-box, man-drag, and (on Charts) time-cursor scrubbing sections. Interactive controls carry
+localized `accessibleName`s (including the rewind `RestartButton` in `PlaybackControls`), and
+`speakValueOnFocus` announces position / cursor time during keyboard moves.
+
 ## Disposal conventions
 
 Screen-lifetime views and the man's data series persist for the session. No dynamic particle
@@ -96,7 +107,9 @@ add/remove. Fleet memory-leak suite uses a minimal dispose pattern (see `tests/m
 
 ## Testing
 
-`npm test` (vitest):
+Requires **Node ≥ 26**.
+
+`npm test` (Vitest, `--expose-gc`):
 
 - `tests/common/model/MovingManModel.test.ts` — screen-level stepping, record/playback, presets,
   preferences, walls
@@ -107,7 +120,12 @@ add/remove. Fleet memory-leak suite uses a minimal dispose pattern (see `tests/m
 - `tests/common/view/ChartNode.test.ts` — time-window follow and tangent geometry
 - `tests/memory-leak.test.ts` — WeakRef/GC regression suite
 
-CI also runs `npm run lint && npm run check && npm run build`.
+Additional checks and suites:
+
+- `npm run test:soak` — headless (`tests/soak/headless.soak.ts`, which stubs audio fetches) and
+  browser (`tests/soak/browser.spec.ts`) memory soak suites
+- `npm run test:fuzz` / `npm run test:fuzz:quick` — Playwright fuzz smoke (`tests/fuzz/fuzz.spec.ts`)
+- `npm run lint && npm run check && npm run check:architecture && npm run check:unused && npm run test:architecture && npm run build` — Biome lint, TypeScript checks, dependency-cruiser, Knip, architecture/plugin tests (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`), and production build.
 
 ## Multi-screen simulations
 
