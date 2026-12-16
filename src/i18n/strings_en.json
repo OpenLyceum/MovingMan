@@ -38,13 +38,10 @@
   },
   "playback": {
     "record": "Record",
-    "playback": "Playback",
-    "clear": "Clear",
-    "playbackSpeed": "Playback Speed"
+    "playback": "Playback"
   },
   "clock": {
-    "time": "Time",
-    "seconds": "s"
+    "time": "Time"
   },
   "chart": {
     "time": "time (s)"

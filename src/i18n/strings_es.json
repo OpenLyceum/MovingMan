@@ -38,13 +38,10 @@
   },
   "playback": {
     "record": "Grabar",
-    "playback": "Reproducción",
-    "clear": "Borrar",
-    "playbackSpeed": "Velocidad de reproducción"
+    "playback": "Reproducción"
   },
   "clock": {
-    "time": "Tiempo",
-    "seconds": "s"
+    "time": "Tiempo"
   },
   "chart": {
     "time": "tiempo (s)"
