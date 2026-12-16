@@ -98,6 +98,7 @@ export class PlaybackControls extends HBox {
 
     // Rewind to t = 0.
     const rewindButton = new RestartButton({
+      accessibleName: a11y.restartClockStringProperty,
       radius: TRANSPORT_BUTTON_RADIUS,
       listener: () => model.rewind(),
     });
