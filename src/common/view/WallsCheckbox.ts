@@ -25,6 +25,8 @@ export class WallsCheckbox extends Panel {
       checkboxColor: MovingManColors.foregroundColorProperty,
       checkboxColorBackground: MovingManColors.panelFillProperty,
       accessibleName: a11y.wallsCheckboxStringProperty,
+      accessibleContextResponseChecked: a11y.responses.wallsEnabledStringProperty,
+      accessibleContextResponseUnchecked: a11y.responses.wallsDisabledStringProperty,
     });
     super(checkbox, {
       fill: MovingManColors.panelFillProperty,

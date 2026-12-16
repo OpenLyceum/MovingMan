@@ -15,6 +15,7 @@ import { AlignGroup, Node, VBox } from "scenerystack/scenery";
 import { PlayPauseButton, ResetAllButton, RestartButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/MovingManButtonOptions.js";
 import type { MovingManModel } from "../../common/model/MovingManModel.js";
 import { FunctionComboBox } from "../../common/view/FunctionComboBox.js";
@@ -94,18 +95,27 @@ export class IntroScreenView extends ScreenView {
     const comboListParent = new Node();
     const functionComboBox = new FunctionComboBox(model, comboListParent, "above");
 
+    const a11y = StringManager.getInstance().getA11yStrings();
+    const collisionUtterance = new Utterance({ alert: a11y.responses.wallCollisionStringProperty });
+    model.movingMan.collideEmitter.addListener(() => {
+      this.addAccessibleContextResponse(collisionUtterance);
+    });
+
     const playPauseButton = new PlayPauseButton(model.isPlayingProperty, {
       radius: PLAY_PAUSE_RADIUS,
-      startPlayingAccessibleName: StringManager.getInstance().getA11yStrings().playPauseStartStringProperty,
-      endPlayingAccessibleName: StringManager.getInstance().getA11yStrings().playPauseEndStringProperty,
+      startPlayingAccessibleName: a11y.playPauseStartStringProperty,
+      endPlayingAccessibleName: a11y.playPauseEndStringProperty,
     });
 
     // Restart the clock at t = 0. With an x(t) preset active this replays the preset from its
     // start (re-picking the same preset in the combo box can't, since the value is unchanged).
     const restartButton = new RestartButton({
       radius: RESTART_RADIUS,
-      listener: () => model.rewind(),
-      accessibleName: StringManager.getInstance().getA11yStrings().restartClockStringProperty,
+      listener: () => {
+        model.rewind();
+        restartButton.addAccessibleContextResponse(a11y.responses.clockRestartedStringProperty);
+      },
+      accessibleName: a11y.restartClockStringProperty,
     });
 
     const resetAllButton = new ResetAllButton({
@@ -115,7 +125,7 @@ export class IntroScreenView extends ScreenView {
         model.reset();
       },
       tandem: providedOptions.tandem.createTandem("resetAllButton"),
-      accessibleName: StringManager.getInstance().getA11yStrings().resetAllStringProperty,
+      accessibleName: a11y.resetAllStringProperty,
     });
 
     // ── Layout ───────────────────────────────────────────────────────────────

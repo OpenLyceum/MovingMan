@@ -19,6 +19,7 @@ import { PhetFont, PlusMinusZoomButtonGroup, ResetAllButton } from "scenerystack
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { AccordionBox, Checkbox } from "scenerystack/sun";
 import type { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/MovingManButtonOptions.js";
 import type { DataSeries } from "../../common/model/DataSeries.js";
 import type { MovingManModel } from "../../common/model/MovingManModel.js";
@@ -179,8 +180,15 @@ export class ChartsScreenView extends ScreenView {
         checkboxColor: MovingManColors.foregroundColorProperty,
         checkboxColorBackground: MovingManColors.panelFillProperty,
         accessibleHelpText: a11yStrings.tangentLinesHelpTextStringProperty,
+        accessibleContextResponseChecked: a11yStrings.responses.tangentLinesShownStringProperty,
+        accessibleContextResponseUnchecked: a11yStrings.responses.tangentLinesHiddenStringProperty,
       },
     );
+
+    const collisionUtterance = new Utterance({ alert: a11yStrings.responses.wallCollisionStringProperty });
+    model.movingMan.collideEmitter.addListener(() => {
+      this.addAccessibleContextResponse(collisionUtterance);
+    });
 
     const playbackControls = new PlaybackControls(model);
 

@@ -74,7 +74,16 @@
     "timeCursorHelpText": "In playback mode, use the left and right arrow keys to move through the recording. Home and End jump to its start and end.",
     "timeCursorResponse": "{{time}} seconds",
     "restartClock": "Restart the clock",
-    "tangentLinesHelpText": "Show a line tangent to the position and velocity graphs at the time cursor. Its slope equals the value on the graph below."
+    "tangentLinesHelpText": "Show a line tangent to the position and velocity graphs at the time cursor. Its slope equals the value on the graph below.",
+    "responses": {
+      "wallsEnabled": "Walls enabled at both ends of the track.",
+      "wallsDisabled": "Walls removed; the man can move past the ends of the track.",
+      "wallCollision": "The man hit a wall.",
+      "clockRestarted": "Clock restarted at zero seconds.",
+      "recordingCleared": "Recording cleared.",
+      "tangentLinesShown": "Tangent lines shown on position and velocity graphs.",
+      "tangentLinesHidden": "Tangent lines hidden."
+    }
   },
   "keyboardHelp": {
     "manHeading": "Moving man",

@@ -74,7 +74,16 @@
     "timeCursorHelpText": "En modo de reproducción, usa las flechas izquierda y derecha para recorrer la grabación. Inicio y Fin saltan a su comienzo y a su final.",
     "timeCursorResponse": "{{time}} segundos",
     "restartClock": "Reiniciar el reloj",
-    "tangentLinesHelpText": "Muestra una recta tangente a las gráficas de posición y velocidad en el cursor de tiempo. Su pendiente es igual al valor de la gráfica de abajo."
+    "tangentLinesHelpText": "Muestra una recta tangente a las gráficas de posición y velocidad en el cursor de tiempo. Su pendiente es igual al valor de la gráfica de abajo.",
+    "responses": {
+      "wallsEnabled": "Paredes activadas en ambos extremos de la pista.",
+      "wallsDisabled": "Paredes retiradas; el hombre puede pasar los extremos de la pista.",
+      "wallCollision": "El hombre chocó contra una pared.",
+      "clockRestarted": "Reloj reiniciado en cero segundos.",
+      "recordingCleared": "Grabación borrada.",
+      "tangentLinesShown": "Rectas tangentes mostradas en las gráficas de posición y velocidad.",
+      "tangentLinesHidden": "Rectas tangentes ocultas."
+    }
   },
   "keyboardHelp": {
     "manHeading": "Hombre en movimiento",
