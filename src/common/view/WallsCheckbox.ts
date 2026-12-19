@@ -19,7 +19,7 @@ export class WallsCheckbox extends Panel {
       font: LABEL_FONT,
       fill: MovingManColors.foregroundColorProperty,
     });
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common;
     const checkbox = new Checkbox(model.wallsEnabledProperty, label, {
       boxWidth: 16,
       checkboxColor: MovingManColors.foregroundColorProperty,

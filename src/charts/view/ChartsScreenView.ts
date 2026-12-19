@@ -77,7 +77,7 @@ export class ChartsScreenView extends ScreenView {
   public constructor(model: MovingManModel, providedOptions: ChartsScreenViewOptions) {
     const options = optionize<ChartsScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
-        screenSummaryContent: new MovingManScreenSummaryContent(model),
+        screenSummaryContent: new MovingManScreenSummaryContent(model, "charts"),
       },
       providedOptions,
     );
@@ -104,7 +104,8 @@ export class ChartsScreenView extends ScreenView {
     // View-only toggle for the tangent lines on the x and v charts.
     const showTangentLinesProperty = new BooleanProperty(false);
     const controlStrings = StringManager.getInstance().getControlStrings();
-    const a11yStrings = StringManager.getInstance().getA11yStrings();
+    const a11yStrings = StringManager.getInstance().getChartsA11yStrings();
+    const commonA11yStrings = StringManager.getInstance().getA11yStrings().common;
 
     const positionRow = this.makeRow(model, {
       kind: "position",
@@ -185,7 +186,7 @@ export class ChartsScreenView extends ScreenView {
       },
     );
 
-    const collisionUtterance = new Utterance({ alert: a11yStrings.responses.wallCollisionStringProperty });
+    const collisionUtterance = new Utterance({ alert: commonA11yStrings.responses.wallCollisionStringProperty });
     model.movingMan.collideEmitter.addListener(() => {
       this.addAccessibleContextResponse(collisionUtterance);
     });
@@ -213,7 +214,7 @@ export class ChartsScreenView extends ScreenView {
         resetView();
       },
       tandem: providedOptions.tandem.createTandem("resetAllButton"),
-      accessibleName: a11yStrings.resetAllStringProperty,
+      accessibleName: commonA11yStrings.resetAllStringProperty,
     });
 
     // ── Layout ───────────────────────────────────────────────────────────────

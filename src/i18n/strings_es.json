@@ -49,42 +49,6 @@
   "patterns": {
     "quantityWithUnits": "{{quantity}} ({{units}})"
   },
-  "a11y": {
-    "manAccessibleName": "Hombre en movimiento",
-    "timeCursorAccessibleName": "Cursor de tiempo del gráfico",
-    "screenSummary": {
-      "playArea": "El área de juego muestra un hombre que se mueve a lo largo de una pista unidimensional entre dos paredes. Su posición, velocidad y aceleración se pueden controlar y visualizar.",
-      "controlArea": "Los controles ajustan la posición, la velocidad y la aceleración del hombre o eligen un movimiento predefinido, activan las paredes, y reproducen, pausan, graban o reproducen el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
-      "interactionHint": "Ajusta la posición, la velocidad o la aceleración del hombre y reproduce la simulación para verlo moverse."
-    },
-    "currentDetails": "El hombre está en la posición {{position}} metros, moviéndose a {{velocity}} metros por segundo con una aceleración de {{acceleration}} metros por segundo al cuadrado. La reproducción está {{state}}.",
-    "playingLabel": "en marcha",
-    "pausedLabel": "en pausa",
-    "recordModeAccessibleName": "Modo de grabación o reproducción",
-    "playPauseStart": "Reproducir",
-    "playPauseEnd": "Pausa",
-    "stepForward": "Avanzar un paso",
-    "resetAll": "Restablecer todo",
-    "positionControl": "Posición",
-    "velocityControl": "Velocidad",
-    "accelerationControl": "Aceleración",
-    "wallsCheckbox": "Paredes",
-    "manHelpText": "Usa las flechas izquierda y derecha para mover al hombre. Mantén Mayús para pasos más pequeños.",
-    "manPositionResponse": "{{position}} metros",
-    "timeCursorHelpText": "En modo de reproducción, usa las flechas izquierda y derecha para recorrer la grabación. Inicio y Fin saltan a su comienzo y a su final.",
-    "timeCursorResponse": "{{time}} segundos",
-    "restartClock": "Reiniciar el reloj",
-    "tangentLinesHelpText": "Muestra una recta tangente a las gráficas de posición y velocidad en el cursor de tiempo. Su pendiente es igual al valor de la gráfica de abajo.",
-    "responses": {
-      "wallsEnabled": "Paredes activadas en ambos extremos de la pista.",
-      "wallsDisabled": "Paredes retiradas; el hombre puede pasar los extremos de la pista.",
-      "wallCollision": "El hombre chocó contra una pared.",
-      "clockRestarted": "Reloj reiniciado en cero segundos.",
-      "recordingCleared": "Grabación borrada.",
-      "tangentLinesShown": "Rectas tangentes mostradas en las gráficas de posición y velocidad.",
-      "tangentLinesHidden": "Rectas tangentes ocultas."
-    }
-  },
   "keyboardHelp": {
     "manHeading": "Hombre en movimiento",
     "move": "Mover al hombre",
@@ -96,6 +60,55 @@
     "scrubDescription": "En modo de reproducción, mueve el cursor de tiempo del gráfico a la izquierda o a la derecha.",
     "jumpToStartEnd": "Saltar al inicio o al final",
     "jumpToStartEndDescription": "En modo de reproducción, salta el cursor de tiempo del gráfico al inicio o al final de la grabación."
+  },
+  "a11y": {
+    "common": {
+      "manAccessibleName": "Hombre en movimiento",
+      "currentDetails": "El hombre está en la posición {{position}} metros, moviéndose a {{velocity}} metros por segundo con una aceleración de {{acceleration}} metros por segundo al cuadrado. La reproducción está {{state}}.",
+      "playingLabel": "en marcha",
+      "pausedLabel": "en pausa",
+      "recordModeAccessibleName": "Modo de grabación o reproducción",
+      "playPauseStart": "Reproducir",
+      "playPauseEnd": "Pausa",
+      "stepForward": "Avanzar un paso",
+      "resetAll": "Restablecer todo",
+      "positionControl": "Posición",
+      "velocityControl": "Velocidad",
+      "accelerationControl": "Aceleración",
+      "wallsCheckbox": "Paredes",
+      "manHelpText": "Usa las flechas izquierda y derecha para mover al hombre. Mantén Mayús para pasos más pequeños.",
+      "manPositionResponse": "{{position}} metros",
+      "restartClock": "Reiniciar el reloj",
+      "responses": {
+        "wallsEnabled": "Paredes activadas en ambos extremos de la pista.",
+        "wallsDisabled": "Paredes retiradas; el hombre puede pasar los extremos de la pista.",
+        "wallCollision": "El hombre chocó contra una pared.",
+        "clockRestarted": "Reloj reiniciado en cero segundos.",
+        "recordingCleared": "Grabación borrada."
+      }
+    },
+    "intro": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra un hombre que se mueve a lo largo de una pista unidimensional entre dos paredes. Su posición, velocidad y aceleración se pueden controlar y visualizar.",
+        "controlArea": "Los controles ajustan la posición, la velocidad y la aceleración del hombre o eligen un movimiento predefinido, activan las paredes, y reproducen, pausan, graban o reproducen el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "interactionHint": "Ajusta la posición, la velocidad o la aceleración del hombre y reproduce la simulación para verlo moverse."
+      }
+    },
+    "charts": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra un hombre que se mueve a lo largo de una pista unidimensional entre dos paredes. Su posición, velocidad y aceleración se pueden controlar y visualizar.",
+        "controlArea": "Los controles ajustan la posición, la velocidad y la aceleración del hombre o eligen un movimiento predefinido, activan las paredes, y reproducen, pausan, graban o reproducen el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "interactionHint": "Ajusta la posición, la velocidad o la aceleración del hombre y reproduce la simulación para verlo moverse."
+      },
+      "timeCursorAccessibleName": "Cursor de tiempo del gráfico",
+      "timeCursorHelpText": "En modo de reproducción, usa las flechas izquierda y derecha para recorrer la grabación. Inicio y Fin saltan a su comienzo y a su final.",
+      "timeCursorResponse": "{{time}} segundos",
+      "tangentLinesHelpText": "Muestra una recta tangente a las gráficas de posición y velocidad en el cursor de tiempo. Su pendiente es igual al valor de la gráfica de abajo.",
+      "responses": {
+        "tangentLinesShown": "Rectas tangentes mostradas en las gráficas de posición y velocidad.",
+        "tangentLinesHidden": "Rectas tangentes ocultas."
+      }
+    }
   },
   "preferences": {
     "title": "Simulación",

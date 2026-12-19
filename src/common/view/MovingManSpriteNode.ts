@@ -76,8 +76,8 @@ export class MovingManSpriteNode extends Node {
       isDisposable: false,
       tagName: "div",
       focusable: true,
-      accessibleName: StringManager.getInstance().getA11yStrings().manAccessibleNameStringProperty,
-      accessibleHelpText: StringManager.getInstance().getA11yStrings().manHelpTextStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.manAccessibleNameStringProperty,
+      accessibleHelpText: StringManager.getInstance().getA11yStrings().common.manHelpTextStringProperty,
     });
 
     const {
@@ -143,7 +143,7 @@ export class MovingManSpriteNode extends Node {
     speakValueOnFocus(
       this,
       new PatternStringProperty(
-        StringManager.getInstance().getA11yStrings().manPositionResponseStringProperty,
+        StringManager.getInstance().getA11yStrings().common.manPositionResponseStringProperty,
         { position: man.positionProperty },
         { maps: { position: (position: number) => toFixed(position, 1) } },
       ),

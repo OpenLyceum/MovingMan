@@ -58,7 +58,8 @@ position/velocity/acceleration + playback state) via the `screenSummaryContent` 
 order the PDOM through `pdomPlayAreaNode`/`pdomControlAreaNode`. The draggable man and the chart
 time cursor have help text and speak their value (position / time) after keyboard moves via
 `speakValueOnFocus`; the Charts keyboard-help dialog documents cursor scrubbing (arrows, Home/End). A11y strings live under `a11y` in
-each locale JSON, via `StringManager.getA11yStrings()`.
+each locale JSON, nested per screen (`a11y.intro`, `a11y.charts`, shared text in `a11y.common`), via
+`StringManager.getA11yStrings()` / `getIntroA11yStrings()` / `getChartsA11yStrings()`.
 
 ## Compliance carve-outs
 
