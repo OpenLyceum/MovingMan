@@ -53,7 +53,7 @@ function labelText(stringProperty: TReadOnlyProperty<string>): Node {
 export class PlaybackControls extends HBox {
   public constructor(model: MovingManModel) {
     const playback = StringManager.getInstance().getPlaybackStrings();
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common;
 
     // ── Record / Playback radio bound to a side-effecting wrapper property ────
     // We can't bind the radio directly to recordingProperty because flipping it must

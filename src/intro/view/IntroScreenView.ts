@@ -43,7 +43,7 @@ export class IntroScreenView extends ScreenView {
   public constructor(model: MovingManModel, providedOptions: IntroScreenViewOptions) {
     const options = optionize<IntroScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
-        screenSummaryContent: new MovingManScreenSummaryContent(model),
+        screenSummaryContent: new MovingManScreenSummaryContent(model, "intro"),
       },
       providedOptions,
     );
@@ -95,7 +95,7 @@ export class IntroScreenView extends ScreenView {
     const comboListParent = new Node();
     const functionComboBox = new FunctionComboBox(model, comboListParent, "above");
 
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common;
     const collisionUtterance = new Utterance({ alert: a11y.responses.wallCollisionStringProperty });
     model.movingMan.collideEmitter.addListener(() => {
       this.addAccessibleContextResponse(collisionUtterance);

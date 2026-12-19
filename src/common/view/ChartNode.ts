@@ -295,7 +295,7 @@ export class ChartNode extends Node {
       const t = Math.max(0, Math.min(model.furthestRecordedTimeProperty.value, chartTransform.viewToModelX(localX)));
       model.setPlaybackTime(t);
     };
-    const a11yStrings = StringManager.getInstance().getA11yStrings();
+    const a11yStrings = StringManager.getInstance().getChartsA11yStrings();
     chartRectangle.tagName = "div";
     chartRectangle.accessibleName = a11yStrings.timeCursorAccessibleNameStringProperty;
     chartRectangle.accessibleHelpText = a11yStrings.timeCursorHelpTextStringProperty;

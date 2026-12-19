@@ -28,7 +28,7 @@ const EXPECTED_WALL_HIT: Record<string, number | null> = {
 
 describe("FUNCTION_PRESETS", () => {
   it("has a localized label for every preset", () => {
-    expect(StringManager.getInstance().getPresetLabelProperties()).toHaveLength(FUNCTION_PRESETS.length);
+    expect(StringManager.getInstance().getPresetLabelStrings()).toHaveLength(FUNCTION_PRESETS.length);
   });
 
   it("documents when (if ever) each preset reaches a wall", () => {

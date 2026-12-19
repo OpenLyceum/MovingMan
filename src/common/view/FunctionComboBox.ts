@@ -40,7 +40,7 @@ export class FunctionComboBox extends HBox {
         tandemName: "offItem",
       },
       ...FUNCTION_PRESETS.map((preset, index) => {
-        const labelProperty = StringManager.getInstance().getPresetLabelProperties()[index];
+        const labelProperty = StringManager.getInstance().getPresetLabelStrings()[index];
         return {
           value: preset as MovingManFunctionPreset | null,
           createNode: () =>

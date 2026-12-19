@@ -18,8 +18,10 @@ import { StringManager } from "../../i18n/StringManager.js";
 import type { MovingManModel } from "../model/MovingManModel.js";
 
 export class MovingManScreenSummaryContent extends ScreenSummaryContent {
-  public constructor(model: MovingManModel) {
-    const a11y = StringManager.getInstance().getA11yStrings();
+  public constructor(model: MovingManModel, screenKey: "intro" | "charts") {
+    const a11yStrings = StringManager.getInstance().getA11yStrings();
+    const a11y = a11yStrings.common;
+    const screenSummary = a11yStrings[screenKey].screenSummary;
 
     const currentDetailsProperty = new DerivedProperty(
       [
@@ -41,10 +43,10 @@ export class MovingManScreenSummaryContent extends ScreenSummaryContent {
     );
 
     super({
-      playAreaContent: a11y.screenSummary.playAreaStringProperty,
-      controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
+      playAreaContent: screenSummary.playAreaStringProperty,
+      controlAreaContent: screenSummary.controlAreaStringProperty,
       currentDetailsContent: currentDetailsProperty,
-      interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
+      interactionHintContent: screenSummary.interactionHintStringProperty,
     });
   }
 }

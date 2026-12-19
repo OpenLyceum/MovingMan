@@ -112,7 +112,7 @@ export class VariableControl extends Panel {
       titleText.font = strategy === bundle.strategy ? TITLE_FONT_BOLD : TITLE_FONT_NORMAL;
     });
 
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common;
     const controlAccessibleName =
       kind === "position"
         ? a11y.positionControlStringProperty
