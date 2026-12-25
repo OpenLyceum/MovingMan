@@ -13,7 +13,8 @@ Physics for educators: `doc/model.md`. Architecture: `doc/implementation-notes.m
 | Area | Location |
 |---|---|
 | Screens | `src/intro/IntroScreen.ts` + `view/IntroScreenView.ts`, `src/charts/ChartsScreen.ts` + `view/ChartsScreenView.ts` |
-| Model | `src/common/model/MovingManModel.ts` (screen state + step), `MovingMan.ts` (kinematics + motion strategies), `DataSeries.ts` (time-series buffers), `MotionStrategy.ts`, `functionPresets.ts` (x(t) presets), `MovingManConstants.ts` |
+| Model | `src/common/model/MovingManModel.ts` (screen state + step), `MovingMan.ts` (kinematics + motion strategies), `DataSeries.ts` (time-series buffers), `MotionStrategy.ts`, `functionPresets.ts` (x(t) presets) |
+| Constants | `src/MovingManConstants.ts` |
 | Numerics | `model/motionMath.ts` (centered derivatives), `model/binarySearch.ts` |
 | View | `src/common/view/ChartNode.ts`, `MovingManSpriteNode.ts`, `PlayAreaNode.ts`, `MovingManScreenSummaryContent.ts` |
 | Sounds | `view/MovingManSounds.ts` — wall collision thud + grunt |
@@ -33,6 +34,8 @@ Physics for educators: `doc/model.md`. Architecture: `doc/implementation-notes.m
 | `wallsEnabledProperty` | model · `BooleanProperty` | bound the man between walls |
 | `elasticWallsProperty` | model · `BooleanProperty` (false) | slider-driven motion bounces (v → −v) instead of stopping |
 | `showVelocityVectorProperty` / `showAccelerationVectorProperty` | model · `BooleanProperty` | vector overlays |
+| `canPlayProperty` / `canStepProperty` | model · derived | whether Play / Step can advance (off at `MAX_TIME`, or in playback with nothing recorded) |
+| `targetPositionProperty` | man · `NumberProperty` (m) | where user input is sending the man; the Position slider follows it |
 | `positionProperty` / `velocityProperty` / `accelerationProperty` | man · `NumberProperty` (m, m/s, m/s²) | kinematics |
 | `motionStrategyProperty` | man · `Property<MotionStrategy>` (default `position`) | which quantity drives motion |
 | `functionProperty` | man · `Property<MovingManFunctionPreset \| null>` | active x(t) preset, or null |
@@ -42,10 +45,12 @@ Physics for educators: `doc/model.md`. Architecture: `doc/implementation-notes.m
 - **Fixed timestep accumulator.** `step(dt)` runs whole `FIXED_DT` slices (capped by `MAX_CATCHUP_STEPS`), gated on play state; recording vs. playback branches per slice. Introduction uses `noRecording: true` for live-only motion.
 - **Strategy determines derivation direction:** position-driven → velocity & acceleration by **differentiation** (`estimatedCenteredDerivatives` over the data series, with mid-point smoothing); velocity-driven → position by **integration**, acceleration by differentiation; acceleration-driven → velocity & position by integration (trapezoidal mid-velocity). x(t) presets use their **exact** `velocity`/`acceleration` functions. `snapToZero` cleans tiny residuals so a parked man reads exactly 0.
 - **Graph alignment:** differentiated points are plotted at their centered sample time (`addDerivativeSample`), not restamped to "now", so the x/v/a graphs line up; `addGraphPoint` keeps every graph series strictly increasing in time.
-- **Walls:** `clampIfWalled` clamps the new position to the wall. Slider-driven impacts go through `recordWallImpact` (no differentiated a-spike): inelastic zeroes v (acceleration mode also switches to velocity-driven); elastic (`elasticWallsProperty`) reverses v at the exact impact time (`bounceOffWall`). `collideEmitter` fires → `MovingManSounds` thud. Playback does not overwrite the walls toggle.
+- **Starting samples:** `ensureSampleAt` samples the instant a step starts from (t = 0, after a reposition, at a re-record cursor) in the windows, graphs and history. `setMousePosition` eases while running but calls `placeAt` while paused, which restarts the windows so the jump is not differentiated.
+- **Playback readouts:** v and a come from the graph series at the cursor, not from the lagged live values, so history stores only position and strategy.
+- **Walls:** `clampIfWalled` clamps the new position to the wall. Slider-driven impacts go through `recordWallImpact` (no differentiated a-spike): inelastic zeroes v (acceleration mode also switches to velocity-driven); elastic (`elasticWallsProperty`) reverses v at the exact impact time (`bounceOffWall`), except that a man pressed against the wall with too little energy to bounce (`restsOnWall`) stops there. `collideEmitter` fires → `MovingManSounds` thud. Playback does not overwrite the walls toggle, and ignores it: recorded positions beyond the walls are shown as is until recording resumes.
 - **Time limit:** recording stops at exactly `MAX_TIME`; the clock never advances past it (or past the end of a recording in playback), and Play at the end of a recording replays from 0. Limits are compared with `TIME_EPSILON` because summed `FIXED_DT` drifts.
 - **User input during playback:** dragging the man or touching a slider calls `takeControlFromPlayback()`, which records over the rest of the run from the cursor. A drag also starts playing; a slider keeps the play/pause state so initial values can be set while paused.
-- **Presets:** choosing an x(t) preset sets the strategy to `position` (directly, since `setPositionDriven()` clears the preset). Rewind (the Intro restart button, the Charts rewind button) restarts the clock and moves the man to x(0), so a preset can be replayed without re-picking it.
+- **Presets:** choosing an x(t) preset sets the strategy to `position` (directly, since `setPositionDriven()` clears the preset). Rewind (the Intro restart button, the Charts rewind button) restarts the clock and puts the man in the preset's t = 0 state (x, v and a), so a preset can be replayed without re-picking it.
 - **Charts tangent lines:** a view-only toggle draws a dashed tangent at the cursor on the x and v charts (`ChartNode` `tangent` option / `tangentSegment`).
 - **Preferences** (walls, elastic walls, vector arrows) apply live (lazy-linked to the model Properties) and are re-applied as defaults by Reset All.
 - `DataSeries` keeps parallel *model* and *graph* series per quantity (plus a `mouseDataSeries` for pointer drags) feeding the Charts screen.
@@ -86,6 +91,9 @@ Actual specs:
 - `tests/common/model/MovingManModel.test.ts`
 - `tests/common/model/kinematics.test.ts` (closed-form physics, graph alignment, walls)
 - `tests/common/model/{motionMath,binarySearch,DataSeries,functionPresets}.test.ts`
+- `tests/common/model/runControl.test.ts` (run starts, re-recording, playback readouts, Play/Step availability)
+- `tests/common/view/VariableControl.test.ts` (true-value readout, slider target)
+- `tests/precache.test.ts` (asset types vs. `sim.config.json`)
 - `tests/common/view/ChartNode.test.ts` (time-window follow, tangent geometry)
 - `tests/memory-leak.test.ts`
 

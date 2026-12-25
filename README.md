@@ -14,7 +14,7 @@ kinematics by dragging the man or using position, velocity, and acceleration con
 - x(t) preset menu (linear, parabolic, sinusoidal, root) in place of free-form formula entry
 - Collision sound effects with navigation-bar sound toggle
 - Sprite-based man with walking animation and wall-collision lean
-- English and French UI, projector color profile, and PWA support
+- English, French and Spanish UI, projector color profile, and PWA support
 
 ## Quick Start
 
