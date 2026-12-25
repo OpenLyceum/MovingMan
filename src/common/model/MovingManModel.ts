@@ -10,7 +10,7 @@
  * man run live (no history) and the graph series behave as short rolling windows.
  */
 
-import { BooleanProperty, NumberProperty } from "scenerystack/axon";
+import { BooleanProperty, DerivedProperty, NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import type { TModel } from "scenerystack/joist";
 import { secondsUnit } from "scenerystack/scenery-phet";
 import MovingManConstants from "../../MovingManConstants.js";
@@ -47,6 +47,11 @@ export class MovingManModel implements TModel, ManContext {
   public readonly furthestRecordedTimeProperty = new NumberProperty(0, { units: secondsUnit });
   public readonly playbackSpeedProperty = new NumberProperty(1);
 
+  // Whether Play / Step can do anything: not once the recording is full, nor in playback with
+  // nothing recorded. Play at the end of a recording replays it, but Step has nowhere to go.
+  public readonly canPlayProperty: TReadOnlyProperty<boolean>;
+  public readonly canStepProperty: TReadOnlyProperty<boolean>;
+
   // Vector-arrow visibility (shown on the man in the play area).
   public readonly showVelocityVectorProperty = new BooleanProperty(movingManQueryParameters.showVelocityVector);
   public readonly showAccelerationVectorProperty = new BooleanProperty(movingManQueryParameters.showAccelerationVector);
@@ -69,6 +74,36 @@ export class MovingManModel implements TModel, ManContext {
     }
     this.movingMan = new MovingMan(this, this.noRecording);
 
+    this.canPlayProperty = new DerivedProperty(
+      [this.recordingProperty, this.timeProperty, this.furthestRecordedTimeProperty],
+      (recording, time, furthest) =>
+        this.noRecording || (recording ? time < this.maxTime - TIME_EPSILON : furthest > TIME_EPSILON),
+    );
+    this.canStepProperty = new DerivedProperty(
+      [
+        this.isPlayingProperty,
+        this.canPlayProperty,
+        this.recordingProperty,
+        this.timeProperty,
+        this.furthestRecordedTimeProperty,
+      ],
+      (isPlaying, canPlay, recording, time, furthest) =>
+        !isPlaying && canPlay && (this.noRecording || recording || time < furthest - TIME_EPSILON),
+    );
+
+    // Starting playback at the end of a recording replays it from the start. Linked here because
+    // the play button sets isPlayingProperty directly.
+    this.isPlayingProperty.lazyLink((isPlaying) => {
+      if (isPlaying && this.playingBack()) {
+        this.prepareForPlayback();
+        if (this.time >= this.furthestRecordedTimeProperty.value - TIME_EPSILON) {
+          this.time = 0;
+          this.timeProperty.value = 0;
+          this.applyPlaybackState();
+        }
+      }
+    });
+
     // Changing a preference applies it right away; Reset All re-applies it as the default.
     if (this.preferences) {
       this.preferences.wallsEnabledProperty.lazyLink((enabled) => {
@@ -86,17 +121,11 @@ export class MovingManModel implements TModel, ManContext {
     }
 
     // When walls are toggled on, immediately clamp the man if he is currently standing
-    // past the wall position so he doesn't remain outside the boundary.
-    this.wallsEnabledProperty.lazyLink((enabled) => {
-      if (enabled) {
-        const wallResult = this.movingMan.clampIfWalled(this.movingMan.positionProperty.value);
-        if (wallResult.collided) {
-          this.movingMan.positionProperty.value = wallResult.position;
-          this.movingMan.setMousePosition(wallResult.position);
-          if (this.movingMan.velocityDriven) {
-            this.movingMan.velocityProperty.value = 0;
-          }
-        }
+    // past the wall position so he doesn't remain outside the boundary. Playback is left alone:
+    // it shows the motion as it was recorded.
+    this.wallsEnabledProperty.lazyLink(() => {
+      if (!this.playingBack()) {
+        this.bringManInsideWalls();
       }
     });
 
@@ -158,6 +187,15 @@ export class MovingManModel implements TModel, ManContext {
     this.stepInternal(FIXED_DT);
   }
 
+  /** If the walls are on and the man is beyond one, stand him at it, at rest. */
+  private bringManInsideWalls(): void {
+    const wallResult = this.movingMan.clampIfWalled(this.movingMan.positionProperty.value);
+    if (wallResult.collided) {
+      this.movingMan.placeAt(wallResult.position);
+      this.movingMan.velocityProperty.value = 0;
+    }
+  }
+
   private stepInternal(delta: number): void {
     if (this.recordingProperty.value) {
       // Check the limit before advancing, so stepping at the end is a no-op rather than
@@ -166,9 +204,7 @@ export class MovingManModel implements TModel, ManContext {
         this.pause();
         return;
       }
-      if (this.history.length === 0) {
-        this.recordState();
-      }
+      this.recordStartingState();
       this.advanceTime(delta, this.maxTime);
       this.movingMan.update(this.time, delta);
       this.recordState();
@@ -188,6 +224,7 @@ export class MovingManModel implements TModel, ManContext {
         this.pause();
       }
     } else {
+      this.movingMan.ensureSampleAt(this.time);
       this.advanceTime(delta, Number.POSITIVE_INFINITY);
       this.movingMan.update(this.time, delta);
     }
@@ -206,10 +243,23 @@ export class MovingManModel implements TModel, ManContext {
     this.history.push({ time: this.time, man: this.movingMan.getState() });
   }
 
+  /** Record the state a step starts from, if this instant has no up-to-date sample yet. */
+  private recordStartingState(): void {
+    if (this.movingMan.ensureSampleAt(this.time)) {
+      this.dropHistoryFrom(this.time - FIXED_DT / 2);
+      this.recordState();
+    }
+  }
+
+  private dropHistoryFrom(time: number): void {
+    this.history = this.history.filter((record) => record.time < time);
+    this.historyTimes = null;
+  }
+
   private applyPlaybackState(): void {
     const record = this.findStateWithClosestTime(this.time);
     if (record) {
-      this.movingMan.applyState(this.time, record.man);
+      this.movingMan.applyState(record.time, record.man);
     }
   }
 
@@ -232,17 +282,11 @@ export class MovingManModel implements TModel, ManContext {
 
   // ── Public controls ───────────────────────────────────────────────────────────
 
+  /** Start the clock. No-op when it could not advance (see canPlayProperty). */
   public play(): void {
-    if (this.playingBack()) {
-      this.prepareForPlayback();
-      // Pressing play at the end of a recording replays it from the start.
-      if (this.time >= this.furthestRecordedTimeProperty.value - TIME_EPSILON) {
-        this.time = 0;
-        this.timeProperty.value = 0;
-        this.applyPlaybackState();
-      }
+    if (this.canPlayProperty.value) {
+      this.isPlayingProperty.value = true;
     }
-    this.isPlayingProperty.value = true;
   }
 
   public pause(): void {
@@ -265,9 +309,10 @@ export class MovingManModel implements TModel, ManContext {
     }
   }
 
-  /** Pause and wipe all recorded time and history. */
+  /** Pause and wipe all recorded time and history, ready to record again. */
   public clear(): void {
     this.pause();
+    this.recordingProperty.value = !this.noRecording;
     this.resetTimeAndHistory();
   }
 
@@ -280,25 +325,33 @@ export class MovingManModel implements TModel, ManContext {
     this.furthestRecordedTimeProperty.value = 0;
     this.movingMan.clear();
 
-    // A running preset starts over from x(0). Callers pause first, so this moves the man now.
-    const preset = this.movingMan.functionProperty.value;
-    if (preset) {
-      this.movingMan.setMousePosition(preset.evaluate(0));
-    }
+    // A running preset starts over from x(0), v(0), a(0).
+    this.movingMan.goToPresetStart();
   }
 
-  private clearHistoryAfter(time: number): void {
-    this.history = this.history.filter((record) => record.time < time);
-    this.historyTimes = null;
-    this.furthestRecordedTimeProperty.value = time;
-    this.movingMan.clearHistoryAfter(time);
-  }
-
-  /** Switch into record mode, recording over anything after the current cursor. */
+  /**
+   * Switch into record mode, recording over anything after the current cursor. The man carries on
+   * from the frame shown there; the next step records that frame as the new starting point.
+   */
   public record(): void {
     this.pause();
-    this.clearHistoryAfter(this.time);
+    if (this.playingBack()) {
+      // The frame shown is the recorded one nearest the cursor, so resume from its own time.
+      if (!this.historyTimes) {
+        this.prepareForPlayback();
+      }
+      const shown = this.findStateWithClosestTime(this.time);
+      if (shown && Math.abs(shown.time - this.time) > TIME_EPSILON) {
+        this.time = shown.time;
+        this.timeProperty.value = shown.time;
+      }
+    }
+    const firstDropped = this.time - FIXED_DT / 2;
+    this.dropHistoryFrom(firstDropped);
+    this.movingMan.clearHistoryAfter(firstDropped);
+    this.furthestRecordedTimeProperty.value = this.time;
     this.recordingProperty.value = true;
+    this.bringManInsideWalls();
   }
 
   /**
@@ -321,6 +374,11 @@ export class MovingManModel implements TModel, ManContext {
   /** Switch into playback mode, rewinding to the start. */
   public stopRecording(): void {
     this.pause();
+    // Recording was resumed over an old run but never stepped: keep the frame at the cursor.
+    const lastRecord = this.history[this.history.length - 1];
+    if (lastRecord && lastRecord.time < this.time - FIXED_DT / 2) {
+      this.recordStartingState();
+    }
     this.prepareForPlayback();
     this.time = 0;
     this.timeProperty.value = 0;
@@ -370,7 +428,7 @@ export class MovingManModel implements TModel, ManContext {
     this.movingMan.velocityProperty.reset();
     this.movingMan.accelerationProperty.reset();
     this.movingMan.motionStrategyProperty.reset();
-    this.movingMan.setMousePosition(0);
+    this.movingMan.targetPositionProperty.reset();
 
     this.applyPreferences();
     this.resetTimeAndHistory();

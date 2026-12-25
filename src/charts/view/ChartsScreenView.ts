@@ -11,7 +11,13 @@
  * values; the cursor inside each chart follows the model time automatically.
  */
 
-import { BooleanProperty, NumberProperty, type Property, type TReadOnlyProperty } from "scenerystack/axon";
+import {
+  BooleanProperty,
+  NumberProperty,
+  PatternStringProperty,
+  type Property,
+  type TReadOnlyProperty,
+} from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, Node, type TColor, Text, VBox } from "scenerystack/scenery";
@@ -158,6 +164,8 @@ export class ChartsScreenView extends ScreenView {
     const timeZoomGroup = new PlusMinusZoomButtonGroup(timeZoomLevelProperty, {
       orientation: "horizontal",
       spacing: 4,
+      accessibleNameZoomIn: a11yStrings.timeZoomInStringProperty,
+      accessibleNameZoomOut: a11yStrings.timeZoomOutStringProperty,
     });
     const timeZoomBox = new HBox({
       spacing: 6,
@@ -221,6 +229,12 @@ export class ChartsScreenView extends ScreenView {
     playArea.left = layoutBounds.minX + MARGIN;
     playArea.top = layoutBounds.minY + MARGIN;
 
+    // These sit to the right of the play area; long translations shrink to fit that column.
+    const rightColumnWidth = layoutBounds.maxX - 2 * MARGIN - playArea.right;
+    for (const node of [wallsCheckbox, timeZoomBox, tangentLinesCheckbox]) {
+      node.maxWidth = rightColumnWidth;
+    }
+
     wallsCheckbox.right = layoutBounds.maxX - MARGIN;
     wallsCheckbox.top = layoutBounds.minY + MARGIN;
 
@@ -279,18 +293,27 @@ export class ChartsScreenView extends ScreenView {
       decimalPlaces: spec.kind === "acceleration" ? 1 : 2,
     });
 
-    // Per-chart value (y) axis zoom.
-    const valueZoomLevelProperty = new NumberProperty(0, {
+    // Per-chart value (y) axis zoom, starting at the level that spans the slider range.
+    const defaultLevel = spec.valueLevels.findIndex((level) => level.max === spec.controlRange.max);
+    const a11yStrings = StringManager.getInstance().getChartsA11yStrings();
+    const valueZoomLevelProperty = new NumberProperty(Math.max(0, defaultLevel), {
       range: new Range(0, spec.valueLevels.length - 1),
     });
     const valueZoomGroup = new PlusMinusZoomButtonGroup(valueZoomLevelProperty, {
       orientation: "vertical",
       spacing: 4,
+      accessibleNameZoomIn: new PatternStringProperty(a11yStrings.valueZoomInStringProperty, {
+        quantity: spec.titleStringProperty,
+      }),
+      accessibleNameZoomOut: new PatternStringProperty(a11yStrings.valueZoomOutStringProperty, {
+        quantity: spec.titleStringProperty,
+      }),
     });
 
     const chart = new ChartNode(model, model.timeProperty, {
       series: spec.series,
       color: spec.color,
+      quantityStringProperty: spec.titleStringProperty,
       valueZoomLevelProperty,
       valueLevels: spec.valueLevels,
       timeZoomLevelProperty: spec.timeZoomLevelProperty,

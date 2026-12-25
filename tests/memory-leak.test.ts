@@ -12,7 +12,7 @@
  *    driving the model must not pile listeners onto any of them.
  */
 
-import { NumberProperty } from "scenerystack/axon";
+import { NumberProperty, StringProperty } from "scenerystack/axon";
 import { describe, expect, it } from "vitest";
 import { FUNCTION_PRESETS } from "../src/common/model/functionPresets.js";
 import { MovingManModel } from "../src/common/model/MovingManModel.js";
@@ -194,6 +194,7 @@ describe("driving the model does not accumulate listeners", () => {
     new ChartNode(model, model.timeProperty, {
       series: model.movingMan.positionGraphSeries,
       color: "red",
+      quantityStringProperty: new StringProperty("Position"),
       valueZoomLevelProperty,
       valueLevels: MovingManConstants.POSITION_ZOOM_LEVELS,
       timeZoomLevelProperty,

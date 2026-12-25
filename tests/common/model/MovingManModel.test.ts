@@ -219,10 +219,10 @@ describe("MovingManModel", () => {
     }
 
     // The acceleration is a centered derivative of the velocity, so its newest point is
-    // DERIVATIVE_RADIUS steps behind the cursor (and the first RADIUS steps add no new point).
+    // DERIVATIVE_RADIUS steps behind the cursor. The starting state at t = 0 is a point too.
     const radius: number = MovingManConstants.DERIVATIVE_RADIUS;
     const accelSeries = model.movingMan.accelerationGraphSeries;
-    expect(accelSeries.size()).toBe(20 - radius);
+    expect(accelSeries.size()).toBe(20 - radius + 1);
 
     const lastPoint = accelSeries.getLastPoint();
     expect(lastPoint).not.toBeNull();

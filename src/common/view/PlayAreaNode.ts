@@ -12,11 +12,12 @@
  * play-area rectangle.
  */
 
-import type { TReadOnlyProperty } from "scenerystack/axon";
-import { Range } from "scenerystack/dot";
+import { PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { Range, toFixed } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { HBox, Image, LinearGradient, Node, Rectangle, type TColor, Text } from "scenerystack/scenery";
+import { HBox, Image, LinearGradient, Node, Path, Rectangle, type TColor, Text } from "scenerystack/scenery";
 import { NumberDisplay, PhetFont, RulerNode } from "scenerystack/scenery-phet";
+import { Panel } from "scenerystack/sun";
 import cottageImage from "../../assets/images/cottage.gif";
 import treeImage from "../../assets/images/tree.png";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -39,6 +40,11 @@ const WALL_HEIGHT_FRACTION = 0.46;
 // Per-size dimensions are picked in the constructor from these. Major-tick height must
 // stay strictly less than the ruler height / 2, which RulerNode asserts.
 const RULER_INSET_BELOW_GROUND = 6;
+
+// Marker at the edge of the scene while the man is out of view (walls off).
+const OFFSCREEN_FONT = new PhetFont({ size: 14, weight: "bold" });
+const OFFSCREEN_ARROW_SIZE = 12;
+const OFFSCREEN_EDGE_MARGIN = 6;
 
 // Clock readout.
 const CLOCK_LABEL_FONT = new PhetFont({ size: 14, weight: "bold" });
@@ -122,6 +128,8 @@ export class PlayAreaNode extends Node {
     }
     const rulerWidth = transform.pixelsPerMeter * (2 * HALF_CONTAINER_WIDTH);
     const rulerHeight = compact ? 36 : 52;
+    // Overhang past the ±10 m ticks: RulerNode leaves out the end ticks and labels without one.
+    const rulerInset = compact ? 14 : 20;
     // RulerNode takes a plain units string (not a Property), so read the localized value at
     // construction; the ruler is rebuilt per screen and does not live-update on locale change.
     const metersUnitString = StringManager.getInstance().getUnitStrings().positionStringProperty.value;
@@ -130,8 +138,8 @@ export class PlayAreaNode extends Node {
       unitsFont: compact ? new PhetFont(10) : new PhetFont({ size: 13, weight: "bold" }),
       majorTickHeight: compact ? 10 : 14,
       minorTicksPerMajorTick: 0,
-      insetsWidth: 0,
-      x: transform.modelToViewX(-HALF_CONTAINER_WIDTH),
+      insetsWidth: rulerInset,
+      x: transform.modelToViewX(-HALF_CONTAINER_WIDTH) - rulerInset,
       y: groundLineY + RULER_INSET_BELOW_GROUND,
     });
 
@@ -160,7 +168,10 @@ export class PlayAreaNode extends Node {
     clock.left = CLOCK_MARGIN;
     clock.top = CLOCK_MARGIN;
 
-    this.children = [sky, ground, tree, cottage, leftWall, rightWall, ruler, man, clock];
+    const offscreenMarker = new OffscreenMarker(model.movingMan.positionProperty, transform, width);
+    offscreenMarker.centerY = groundLineY - manHeight / 2;
+
+    this.children = [sky, ground, tree, cottage, leftWall, rightWall, ruler, man, clock, offscreenMarker];
   }
 
   /**
@@ -219,6 +230,63 @@ export class PlayAreaNode extends Node {
     node.addChild(brickContent);
     node.addChild(new Rectangle(0, 0, width, height, { stroke: outline, lineWidth: 1.5, cornerRadius: 3 }));
     return node;
+  }
+}
+
+/** An arrow and the man's position, shown at the edge he left through while he is out of view. */
+class OffscreenMarker extends Node {
+  public constructor(positionProperty: TReadOnlyProperty<number>, transform: LinearTransform, viewWidth: number) {
+    super({ isDisposable: false, pickable: false });
+
+    const strings = StringManager.getInstance();
+    const labelStringProperty = new PatternStringProperty(
+      strings.getPatternStrings().valueWithUnitsStringProperty,
+      { value: positionProperty, units: strings.getUnitStrings().positionStringProperty },
+      { maps: { value: (value: number) => toFixed(value, 1) } },
+    );
+    const s = OFFSCREEN_ARROW_SIZE;
+    const arrowOptions = { fill: MovingManColors.positionProperty };
+    const leftArrow = new Path(
+      new Shape()
+        .moveTo(s, 0)
+        .lineTo(0, s / 2)
+        .lineTo(s, s)
+        .close(),
+      arrowOptions,
+    );
+    const rightArrow = new Path(
+      new Shape()
+        .moveTo(0, 0)
+        .lineTo(s, s / 2)
+        .lineTo(0, s)
+        .close(),
+      arrowOptions,
+    );
+    const label = new Text(labelStringProperty, { font: OFFSCREEN_FONT, fill: MovingManColors.positionProperty });
+    const panel = new Panel(new HBox({ spacing: 5, children: [leftArrow, label, rightArrow] }), {
+      fill: MovingManColors.clockReadoutBackgroundProperty,
+      stroke: null,
+      cornerRadius: 4,
+      xMargin: 5,
+      yMargin: 4,
+    });
+    this.children = [panel];
+
+    const edgeModelX = transform.viewToModelX(viewWidth);
+    const update = (): void => {
+      const position = positionProperty.value;
+      this.visible = Math.abs(position) > edgeModelX;
+      leftArrow.visible = position < 0;
+      rightArrow.visible = position >= 0;
+      if (position < 0) {
+        panel.left = OFFSCREEN_EDGE_MARGIN;
+      } else {
+        panel.right = viewWidth - OFFSCREEN_EDGE_MARGIN;
+      }
+    };
+    positionProperty.link(update);
+    // The panel grows and shrinks with the text, so keep it against its edge.
+    panel.localBoundsProperty.lazyLink(update);
   }
 }
 

@@ -7,7 +7,7 @@
  * (Reset All lives in the screen view.)
  */
 
-import { EnumerationProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty, EnumerationProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { HBox, type Node, Text } from "scenerystack/scenery";
 import { EraserButton, PhetFont, RestartButton, TimeControlNode, TimeSpeed } from "scenerystack/scenery-phet";
 import { AquaRadioButtonGroup } from "scenerystack/sun";
@@ -96,13 +96,20 @@ export class PlaybackControls extends HBox {
       timeSpeedProperty.value = valueToSpeed(value);
     });
 
-    // Rewind to t = 0.
+    // Rewind to t = 0. In record mode that also erases the recording, so the name says so.
     const rewindButton = new RestartButton({
-      accessibleName: a11y.restartClockStringProperty,
+      accessibleName: new DerivedProperty(
+        [model.recordingProperty, a11y.eraseAndRestartStringProperty, a11y.restartClockStringProperty],
+        (recording, eraseAndRestart, restart) => (recording ? eraseAndRestart : restart),
+      ),
       radius: TRANSPORT_BUTTON_RADIUS,
       listener: () => {
         model.rewind();
-        rewindButton.addAccessibleContextResponse(a11y.responses.clockRestartedStringProperty);
+        rewindButton.addAccessibleContextResponse(
+          model.recordingProperty.value
+            ? a11y.responses.recordingErasedAndRestartedStringProperty
+            : a11y.responses.clockRestartedStringProperty,
+        );
       },
     });
 
@@ -115,11 +122,12 @@ export class PlaybackControls extends HBox {
         playPauseStepXSpacing: TRANSPORT_SPACING,
         playPauseButtonOptions: {
           radius: PLAY_PAUSE_BUTTON_RADIUS,
+          enabledProperty: model.canPlayProperty,
           startPlayingAccessibleName: a11y.playPauseStartStringProperty,
           endPlayingAccessibleName: a11y.playPauseEndStringProperty,
         },
-        // The step-forward button is enabled only while paused (the group's default).
         stepForwardButtonOptions: {
+          enabledProperty: model.canStepProperty,
           radius: TRANSPORT_BUTTON_RADIUS,
           listener: () => model.stepOnce(),
           accessibleName: a11y.stepForwardStringProperty,

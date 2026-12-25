@@ -47,7 +47,8 @@
     "time": "time (s)"
   },
   "patterns": {
-    "quantityWithUnits": "{{quantity}} ({{units}})"
+    "quantityWithUnits": "{{quantity}} ({{units}})",
+    "valueWithUnits": "{{value}} {{units}}"
   },
   "keyboardHelp": {
     "manHeading": "Moving man",
@@ -64,9 +65,12 @@
   "a11y": {
     "common": {
       "manAccessibleName": "Moving man",
-      "currentDetails": "The man is at position {{position}} meters, moving at {{velocity}} meters per second with an acceleration of {{acceleration}} meters per second squared. Playback is {{state}}.",
-      "playingLabel": "playing",
+      "playingLabel": "running",
       "pausedLabel": "paused",
+      "wallsOnLabel": "on",
+      "wallsOffLabel": "off",
+      "recordModeLabel": "record",
+      "playbackModeLabel": "playback",
       "recordModeAccessibleName": "Record or playback mode",
       "playPauseStart": "Play",
       "playPauseEnd": "Pause",
@@ -78,31 +82,41 @@
       "wallsCheckbox": "Walls",
       "manHelpText": "Use the left and right arrow keys to move the man. Hold Shift for smaller steps.",
       "manPositionResponse": "{{position}} meters",
+      "velocityValue": "{{velocity}} meters per second",
+      "accelerationValue": "{{acceleration}} meters per second squared",
       "restartClock": "Restart the clock",
+      "eraseAndRestart": "Erase the recording and restart the clock",
       "responses": {
         "wallsEnabled": "Walls enabled at both ends of the track.",
         "wallsDisabled": "Walls removed; the man can move past the ends of the track.",
         "wallCollision": "The man hit a wall.",
         "clockRestarted": "Clock restarted at zero seconds.",
+        "recordingErasedAndRestarted": "Recording erased. Clock restarted at zero seconds.",
         "recordingCleared": "Recording cleared."
       }
     },
     "intro": {
       "screenSummary": {
-        "playArea": "The play area shows a man who moves along a one-dimensional track between two walls. His position, velocity, and acceleration can be controlled and visualized.",
-        "controlArea": "The controls set the man's position, velocity, and acceleration or choose a preset motion, toggle the walls, and play, pause, record, or replay the motion. A Reset All button returns the simulation to its starting state.",
+        "playArea": "The play area shows a man who moves along a one-dimensional track, which can have a wall at each end. His position, velocity, and acceleration can be controlled and visualized.",
+        "controlArea": "The controls set the man's position, velocity, and acceleration or choose a preset motion, toggle the walls, and play, pause, or restart the motion. A Reset All button returns the simulation to its starting state.",
+        "currentDetails": "The man is at position {{position}} meters, moving at {{velocity}} meters per second with an acceleration of {{acceleration}} meters per second squared. The walls are {{walls}}. The clock is {{state}}.",
         "interactionHint": "Set the man's position, velocity, or acceleration and play the simulation to watch him move."
       }
     },
     "charts": {
       "screenSummary": {
-        "playArea": "The play area shows a man who moves along a one-dimensional track between two walls. His position, velocity, and acceleration can be controlled and visualized.",
+        "playArea": "The play area shows a man who moves along a one-dimensional track, which can have a wall at each end. His position, velocity, and acceleration can be controlled and visualized. Three graphs plot them against time.",
         "controlArea": "The controls set the man's position, velocity, and acceleration or choose a preset motion, toggle the walls, and play, pause, record, or replay the motion. A Reset All button returns the simulation to its starting state.",
+        "currentDetails": "The man is at position {{position}} meters, moving at {{velocity}} meters per second with an acceleration of {{acceleration}} meters per second squared. The walls are {{walls}}. The clock is {{state}}. The graphs are in {{mode}} mode.",
         "interactionHint": "Set the man's position, velocity, or acceleration and play the simulation to watch him move."
       },
-      "timeCursorAccessibleName": "Graph time cursor",
+      "timeCursorAccessibleName": "{{quantity}} graph time cursor",
       "timeCursorHelpText": "In playback mode, use the left and right arrow keys to move through the recording. Home and End jump to its start and end.",
       "timeCursorResponse": "{{time}} seconds",
+      "valueZoomIn": "Zoom in: {{quantity}} axis",
+      "valueZoomOut": "Zoom out: {{quantity}} axis",
+      "timeZoomIn": "Zoom in: time axis",
+      "timeZoomOut": "Zoom out: time axis",
       "tangentLinesHelpText": "Show a line tangent to the position and velocity graphs at the time cursor. Its slope equals the value on the graph below.",
       "responses": {
         "tangentLinesShown": "Tangent lines shown on position and velocity graphs.",

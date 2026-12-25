@@ -13,13 +13,20 @@
  */
 
 import type { Property, TReadOnlyProperty } from "scenerystack/axon";
-import { BooleanProperty, NumberProperty, PatternStringProperty, StringProperty } from "scenerystack/axon";
-import { clamp, Dimension2, type Range } from "scenerystack/dot";
+import {
+  BooleanProperty,
+  DerivedProperty,
+  NumberProperty,
+  PatternStringProperty,
+  StringProperty,
+} from "scenerystack/axon";
+import { clamp, Dimension2, type Range, toFixed } from "scenerystack/dot";
 import { type AlignGroup, HBox, type Node, type TColor, Text, VBox, VStrut } from "scenerystack/scenery";
-import { NumberControl, PhetFont } from "scenerystack/scenery-phet";
+import { NumberControl, NumberDisplay, PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, Panel } from "scenerystack/sun";
 import { StringManager } from "../../i18n/StringManager.js";
 import MovingManColors from "../../MovingManColors.js";
+import MovingManConstants from "../../MovingManConstants.js";
 import { MotionStrategy } from "../model/MotionStrategy.js";
 import type { MovingManModel } from "../model/MovingManModel.js";
 
@@ -82,14 +89,14 @@ export class VariableControl extends Panel {
 
     // ── Two-property "lock" pattern ──────────────────────────────────────────
     // The NumberControl is bidirectionally bound to a clamped controlProperty so
-    // the slider and display never go out of range. A flag tells the model→control
+    // the slider never goes out of range (the readout below shows the true value). A flag tells the model→control
     // link to update silently (avoiding a feedback loop), and a flag on the
     // control→model link distinguishes user input from these silent updates.
-    const controlProperty = new NumberProperty(clamp(bundle.modelProperty.value, range.min, range.max));
+    const controlProperty = new NumberProperty(clamp(bundle.sliderSourceProperty.value, range.min, range.max));
     let suppressModelUpdate = false;
     let suppressControlUpdate = false;
 
-    bundle.modelProperty.link((value) => {
+    bundle.sliderSourceProperty.link((value) => {
       if (suppressControlUpdate) {
         return;
       }
@@ -120,12 +127,32 @@ export class VariableControl extends Panel {
           ? a11y.velocityControlStringProperty
           : a11y.accelerationControlStringProperty;
 
+    const valuePatternProperty =
+      kind === "position"
+        ? a11y.manPositionResponseStringProperty
+        : kind === "velocity"
+          ? a11y.velocityValueStringProperty
+          : a11y.accelerationValueStringProperty;
+
+    // The readout and the slider's spoken value show the man's true value, which can lie outside
+    // the slider range. The derived copy carries no units, since the title already shows them.
+    const readoutProperty = new DerivedProperty([bundle.modelProperty], (value) => value);
+    const readout = new NumberDisplay(readoutProperty, MovingManConstants.READOUT_RANGE, {
+      decimalPlaces,
+      textOptions: { font: LABEL_FONT },
+    });
+    const valueTextProperty = new PatternStringProperty(
+      valuePatternProperty,
+      { [kind]: bundle.modelProperty },
+      { maps: { [kind]: (value: number) => toFixed(value, decimalPlaces) } },
+    );
+    const layoutControl = NumberControl.createLayoutFunction1({ align: "center", ySpacing: 2 });
+
     const numberControl = new NumberControl(titleText, controlProperty, range, {
       delta: NUMBER_CONTROL_DELTA,
-      layoutFunction: NumberControl.createLayoutFunction1({
-        align: "center",
-        ySpacing: 2,
-      }),
+      // Swap NumberControl's own display, which can only show the clamped value, for the readout.
+      layoutFunction: (titleNode, _clampedDisplay, slider, decrementButton, incrementButton) =>
+        layoutControl(titleNode, readout, slider, decrementButton, incrementButton),
       numberDisplayOptions: {
         decimalPlaces,
         textOptions: { font: LABEL_FONT },
@@ -133,6 +160,8 @@ export class VariableControl extends Panel {
       sliderOptions: {
         trackSize: new Dimension2(sliderWidth, 4),
         thumbSize: new Dimension2(14, 22),
+        pdomCreateAriaValueText: () => valueTextProperty.value,
+        pdomDependencies: [valueTextProperty],
       },
       titleNodeOptions: { font: TITLE_FONT_NORMAL },
       accessibleName: controlAccessibleName,
@@ -191,7 +220,10 @@ export class VariableControl extends Panel {
     titleStringProperty: TReadOnlyProperty<string>;
     unitStringProperty: TReadOnlyProperty<string>;
     color: TColor;
+    /** The man's true value, shown in the readout. */
     modelProperty: NumberProperty;
+    /** What the slider follows: the true value, or for position the target the man is heading to. */
+    sliderSourceProperty: NumberProperty;
     strategy: MotionStrategy;
     vectorVisibleProperty: Property<boolean> | null;
     vectorLabelStringProperty: TReadOnlyProperty<string> | null;
@@ -209,6 +241,7 @@ export class VariableControl extends Panel {
           unitStringProperty: u.positionStringProperty,
           color: MovingManColors.positionProperty,
           modelProperty: man.positionProperty,
+          sliderSourceProperty: man.targetPositionProperty,
           strategy: MotionStrategy.POSITION,
           vectorVisibleProperty: null,
           vectorLabelStringProperty: null,
@@ -216,7 +249,6 @@ export class VariableControl extends Panel {
             model.takeControlFromPlayback();
             man.setPositionDriven();
             man.setMousePosition(value);
-            man.positionProperty.value = value;
           },
         };
       case "velocity":
@@ -225,6 +257,7 @@ export class VariableControl extends Panel {
           unitStringProperty: u.velocityStringProperty,
           color: MovingManColors.velocityProperty,
           modelProperty: man.velocityProperty,
+          sliderSourceProperty: man.velocityProperty,
           strategy: MotionStrategy.VELOCITY,
           vectorVisibleProperty: model.showVelocityVectorProperty,
           vectorLabelStringProperty: v.showVelocityStringProperty,
@@ -240,6 +273,7 @@ export class VariableControl extends Panel {
           unitStringProperty: u.accelerationStringProperty,
           color: MovingManColors.accelerationProperty,
           modelProperty: man.accelerationProperty,
+          sliderSourceProperty: man.accelerationProperty,
           strategy: MotionStrategy.ACCELERATION,
           vectorVisibleProperty: model.showAccelerationVectorProperty,
           vectorLabelStringProperty: v.showAccelerationStringProperty,

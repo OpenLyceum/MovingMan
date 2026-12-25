@@ -17,6 +17,8 @@
  * that slows exponentially, a damped oscillation, and a piecewise cruise-brake-stop).
  */
 
+import MovingManConstants from "../../MovingManConstants.js";
+
 export type MovingManFunctionPreset = {
   /** Fallback display label (the combo box shows the localized label from StringManager). */
   readonly labelString: string;
@@ -28,8 +30,9 @@ export type MovingManFunctionPreset = {
   readonly acceleration: (t: number) => number;
 };
 
-// Floor on t for the √t preset's derivatives, which diverge at t = 0.
-const MIN_ROOT_TIME = 1e-6;
+// Floor on t for the √t preset's derivatives, which diverge at t = 0. One model step, so the t = 0
+// frame shows the values of the first step instead of an arbitrarily huge number.
+const MIN_ROOT_TIME = MovingManConstants.FIXED_DT;
 
 // Piecewise "cruise, brake, stop": 4 m/s from x = −8 for 2 s, then brake at −2 m/s² for 2 s
 // (coming to rest at x = 4), then stand still.
@@ -79,8 +82,7 @@ export const FUNCTION_PRESETS: readonly MovingManFunctionPreset[] = [
     acceleration: (t) => -20 * Math.sin(2 * t),
   },
   {
-    // v = 10/√(20·t) diverges at t = 0. The model only samples derivatives after advancing the
-    // clock (t ≥ 1/24 s), but t is floored anyway so a stray t = 0 stays finite.
+    // v = 10/√(20·t) diverges at t = 0, where the floor on t takes over.
     labelString: "√(20·t) − 10",
     evaluate: (t) => Math.sqrt(20 * t) - 10,
     velocity: (t) => 10 / Math.sqrt(20 * Math.max(t, MIN_ROOT_TIME)),

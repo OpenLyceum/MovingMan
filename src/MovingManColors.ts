@@ -51,18 +51,19 @@ const MovingManColors = {
     projector: PANEL_STROKE,
   }),
 
-  // The three kinematic quantities. The hues match the original sim's graph lines.
+  // The three kinematic quantities. The hues match the original sim's graph lines,
+  // darkened so text in them has at least 4.5:1 contrast on the panels and charts.
   positionProperty: new ProfileColorProperty(MovingManNamespace, "position", {
-    default: "#2575BA",
-    projector: "#2575BA",
+    default: "#1D65A3",
+    projector: "#1D65A3",
   }),
   velocityProperty: new ProfileColorProperty(MovingManNamespace, "velocity", {
     default: "#CD2520",
     projector: "#CD2520",
   }),
   accelerationProperty: new ProfileColorProperty(MovingManNamespace, "acceleration", {
-    default: "#349E34",
-    projector: "#349E34",
+    default: "#267A26",
+    projector: "#267A26",
   }),
 
   // The man figure.

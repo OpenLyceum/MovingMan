@@ -11,7 +11,7 @@
 import { PatternStringProperty } from "scenerystack/axon";
 import { Matrix3, toFixed } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { Image, Node, Path, RichDragListener } from "scenerystack/scenery";
+import { Image, Node, Path, RichDragListener, type SceneryEvent } from "scenerystack/scenery";
 import { ArrowNode } from "scenerystack/scenery-phet";
 import { Animation, Easing } from "scenerystack/twixt";
 import walkingImageUrl from "../../assets/images/man-left.gif";
@@ -54,6 +54,8 @@ const ARROW_OPTIONS = {
   headWidth: 14,
   tailWidth: 5,
   stroke: null,
+  // Readouts, not handles: pressing an arrow must not grab the man.
+  pickable: false,
 };
 
 export type MovingManSpriteNodeOptions = {
@@ -252,14 +254,22 @@ export class MovingManSpriteNode extends Node {
       }
     };
 
+    const pointerModelX = (event: SceneryEvent): number =>
+      transform.viewToModelX(this.globalToParentPoint(event.pointer.point).x);
+
+    // Where on the man the pointer grabbed him, so an off-center grab doesn't shift him.
+    let grabOffset = 0;
+
     this.addInputListener(
       new RichDragListener({
         dragListenerOptions: {
-          start: startPositionDrive,
+          start: (event) => {
+            startPositionDrive();
+            grabOffset = pointerModelX(event) - man.positionProperty.value;
+          },
           drag: (event) => {
-            const localX = this.globalToParentPoint(event.pointer.point).x;
-            man.setMousePosition(transform.viewToModelX(localX));
             man.setPositionDriven();
+            man.setMousePosition(pointerModelX(event) - grabOffset);
           },
         },
         keyboardDragListenerOptions: {
@@ -271,7 +281,7 @@ export class MovingManSpriteNode extends Node {
           start: startPositionDrive,
           drag: (_event, listener) => {
             man.setPositionDriven();
-            man.setMousePosition(man.getMousePosition() + listener.modelDelta.x / transform.pixelsPerMeter);
+            man.setMousePosition(man.targetPositionProperty.value + listener.modelDelta.x / transform.pixelsPerMeter);
           },
         },
       }),

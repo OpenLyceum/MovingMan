@@ -47,7 +47,8 @@
     "time": "tiempo (s)"
   },
   "patterns": {
-    "quantityWithUnits": "{{quantity}} ({{units}})"
+    "quantityWithUnits": "{{quantity}} ({{units}})",
+    "valueWithUnits": "{{value}} {{units}}"
   },
   "keyboardHelp": {
     "manHeading": "Hombre en movimiento",
@@ -64,9 +65,12 @@
   "a11y": {
     "common": {
       "manAccessibleName": "Hombre en movimiento",
-      "currentDetails": "El hombre está en la posición {{position}} metros, moviéndose a {{velocity}} metros por segundo con una aceleración de {{acceleration}} metros por segundo al cuadrado. La reproducción está {{state}}.",
       "playingLabel": "en marcha",
       "pausedLabel": "en pausa",
+      "wallsOnLabel": "activadas",
+      "wallsOffLabel": "desactivadas",
+      "recordModeLabel": "grabación",
+      "playbackModeLabel": "reproducción",
       "recordModeAccessibleName": "Modo de grabación o reproducción",
       "playPauseStart": "Reproducir",
       "playPauseEnd": "Pausa",
@@ -78,31 +82,41 @@
       "wallsCheckbox": "Paredes",
       "manHelpText": "Usa las flechas izquierda y derecha para mover al hombre. Mantén Mayús para pasos más pequeños.",
       "manPositionResponse": "{{position}} metros",
+      "velocityValue": "{{velocity}} metros por segundo",
+      "accelerationValue": "{{acceleration}} metros por segundo al cuadrado",
       "restartClock": "Reiniciar el reloj",
+      "eraseAndRestart": "Borrar la grabación y reiniciar el reloj",
       "responses": {
         "wallsEnabled": "Paredes activadas en ambos extremos de la pista.",
         "wallsDisabled": "Paredes retiradas; el hombre puede pasar los extremos de la pista.",
         "wallCollision": "El hombre chocó contra una pared.",
         "clockRestarted": "Reloj reiniciado en cero segundos.",
+        "recordingErasedAndRestarted": "Grabación borrada. Reloj reiniciado en cero segundos.",
         "recordingCleared": "Grabación borrada."
       }
     },
     "intro": {
       "screenSummary": {
-        "playArea": "El área de juego muestra un hombre que se mueve a lo largo de una pista unidimensional entre dos paredes. Su posición, velocidad y aceleración se pueden controlar y visualizar.",
-        "controlArea": "Los controles ajustan la posición, la velocidad y la aceleración del hombre o eligen un movimiento predefinido, activan las paredes, y reproducen, pausan, graban o reproducen el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "playArea": "El área de juego muestra un hombre que se mueve a lo largo de una pista unidimensional, que puede tener una pared en cada extremo. Su posición, velocidad y aceleración se pueden controlar y visualizar.",
+        "controlArea": "Los controles ajustan la posición, la velocidad y la aceleración del hombre o eligen un movimiento predefinido, activan las paredes, e inician, pausan o reinician el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "currentDetails": "El hombre está en la posición {{position}} metros, moviéndose a {{velocity}} metros por segundo con una aceleración de {{acceleration}} metros por segundo al cuadrado. Las paredes están {{walls}}. El reloj está {{state}}.",
         "interactionHint": "Ajusta la posición, la velocidad o la aceleración del hombre y reproduce la simulación para verlo moverse."
       }
     },
     "charts": {
       "screenSummary": {
-        "playArea": "El área de juego muestra un hombre que se mueve a lo largo de una pista unidimensional entre dos paredes. Su posición, velocidad y aceleración se pueden controlar y visualizar.",
-        "controlArea": "Los controles ajustan la posición, la velocidad y la aceleración del hombre o eligen un movimiento predefinido, activan las paredes, y reproducen, pausan, graban o reproducen el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "playArea": "El área de juego muestra un hombre que se mueve a lo largo de una pista unidimensional, que puede tener una pared en cada extremo. Su posición, velocidad y aceleración se pueden controlar y visualizar. Tres gráficos las representan en función del tiempo.",
+        "controlArea": "Los controles ajustan la posición, la velocidad y la aceleración del hombre o eligen un movimiento predefinido, activan las paredes, e inician, pausan, graban o repiten el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "currentDetails": "El hombre está en la posición {{position}} metros, moviéndose a {{velocity}} metros por segundo con una aceleración de {{acceleration}} metros por segundo al cuadrado. Las paredes están {{walls}}. El reloj está {{state}}. Los gráficos están en modo de {{mode}}.",
         "interactionHint": "Ajusta la posición, la velocidad o la aceleración del hombre y reproduce la simulación para verlo moverse."
       },
-      "timeCursorAccessibleName": "Cursor de tiempo del gráfico",
+      "timeCursorAccessibleName": "Cursor de tiempo del gráfico: {{quantity}}",
       "timeCursorHelpText": "En modo de reproducción, usa las flechas izquierda y derecha para recorrer la grabación. Inicio y Fin saltan a su comienzo y a su final.",
       "timeCursorResponse": "{{time}} segundos",
+      "valueZoomIn": "Acercar: eje de {{quantity}}",
+      "valueZoomOut": "Alejar: eje de {{quantity}}",
+      "timeZoomIn": "Acercar: eje del tiempo",
+      "timeZoomOut": "Alejar: eje del tiempo",
       "tangentLinesHelpText": "Muestra una recta tangente a las gráficas de posición y velocidad en el cursor de tiempo. Su pendiente es igual al valor de la gráfica de abajo.",
       "responses": {
         "tangentLinesShown": "Rectas tangentes mostradas en las gráficas de posición y velocidad.",

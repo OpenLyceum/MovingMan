@@ -58,11 +58,15 @@ const MovingManConstants = {
   POSITION_RANGE: new Range(-10, 10),
   VELOCITY_RANGE: new Range(-16, 16),
   ACCELERATION_RANGE: new Range(-60, 60),
+  // The readouts show the man's true values, which can leave the slider ranges. They reserve
+  // width for this range; anything longer is scaled to fit.
+  READOUT_RANGE: new Range(-999.99, 999.99),
 
   // ── Chart zoom levels ────────────────────────────────────────────────────────
   // Each level is { max, step }: the axis extent and the tick/grid spacing at that
-  // zoom. Index 0 is fully zoomed out and matches the control ranges above, so every
-  // value a slider can set is visible on the chart.
+  // zoom, from zoomed out to zoomed in. The value axes start at the level that matches the
+  // control ranges above, so every value a slider can set is visible; the wider levels are for
+  // walls-off runs (the t² − 8 preset reaches 392 m and 40 m/s at 20 s).
   // The shared time (x) axis runs 0..max; the value (y) axes run -max..+max.
   TIME_ZOOM_LEVELS: [
     { max: 20, step: 5 },
@@ -70,11 +74,14 @@ const MovingManConstants = {
     { max: 4, step: 1 },
   ],
   POSITION_ZOOM_LEVELS: [
+    { max: 400, step: 200 },
+    { max: 50, step: 25 },
     { max: 10, step: 5 },
     { max: 6, step: 3 },
     { max: 2, step: 1 },
   ],
   VELOCITY_ZOOM_LEVELS: [
+    { max: 40, step: 20 },
     { max: 16, step: 8 },
     { max: 6, step: 3 },
     { max: 2, step: 1 },

@@ -29,7 +29,7 @@ import {
 import { Range, roundSymmetric, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Orientation } from "scenerystack/phet-core";
-import { KeyboardListener, Line, Node, RichDragListener, type TColor, Text } from "scenerystack/scenery";
+import { HStrut, KeyboardListener, Line, Node, RichDragListener, type TColor, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { StringManager } from "../../i18n/StringManager.js";
 import MovingManColors from "../../MovingManColors.js";
@@ -115,6 +115,8 @@ export function tangentSegment(
 export type ChartNodeOptions = {
   series: DataSeries;
   color: TColor;
+  /** Localized name of the plotted quantity, which tells the three time cursors apart. */
+  quantityStringProperty: TReadOnlyProperty<string>;
   /** Per-chart value (y) zoom: integer level into `valueLevels`, range [0, n-1]. */
   valueZoomLevelProperty: NumberProperty;
   valueLevels: readonly ZoomLevel[];
@@ -214,7 +216,8 @@ export class ChartNode extends Node {
     this.cursorLine = new Line(0, 0, 0, plotHeight, {
       stroke: MovingManColors.chartCursorProperty,
       lineWidth: CURSOR_LINE_WIDTH,
-      cursor: "ew-resize",
+      // Presses on the line go to the chart rectangle beneath, which does the scrubbing.
+      pickable: false,
     });
     this.tangent = options.tangent ?? null;
     this.tangentLine = this.tangent
@@ -256,7 +259,8 @@ export class ChartNode extends Node {
       ],
     });
 
-    this.children = [plotContainer];
+    // The strut fixes the width, so the plots stay aligned whatever the width of their tick labels.
+    this.children = [new HStrut(options.width), plotContainer];
 
     // ── Zoom ──────────────────────────────────────────────────────────────────
     // Value (y) zoom: rescale the y range and the spacing of the y grid/ticks.
@@ -297,7 +301,9 @@ export class ChartNode extends Node {
     };
     const a11yStrings = StringManager.getInstance().getChartsA11yStrings();
     chartRectangle.tagName = "div";
-    chartRectangle.accessibleName = a11yStrings.timeCursorAccessibleNameStringProperty;
+    chartRectangle.accessibleName = new PatternStringProperty(a11yStrings.timeCursorAccessibleNameStringProperty, {
+      quantity: options.quantityStringProperty,
+    });
     chartRectangle.accessibleHelpText = a11yStrings.timeCursorHelpTextStringProperty;
     // Screen readers hear the cursor time after each keyboard scrub.
     speakValueOnFocus(
@@ -309,7 +315,9 @@ export class ChartNode extends Node {
       ),
     );
     model.recordingProperty.link((recording) => {
-      chartRectangle.focusable = !(recording || model.noRecording);
+      const canScrub = !(recording || model.noRecording);
+      chartRectangle.focusable = canScrub;
+      chartRectangle.cursor = canScrub ? "ew-resize" : null;
     });
     chartRectangle.addInputListener(
       new RichDragListener({
@@ -332,8 +340,6 @@ export class ChartNode extends Node {
         },
       }),
     );
-    chartRectangle.cursor = "ew-resize";
-
     chartRectangle.addInputListener(
       new KeyboardListener({
         keys: ["home", "end"],
