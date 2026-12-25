@@ -6,5 +6,5 @@
   "backgroundColor": "#ffffff",
   "allowPermissions": [],
   "connectSrc": [],
-  "precacheExtensions": []
+  "precacheExtensions": ["gif", "mp3"]
 }
